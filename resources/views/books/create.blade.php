@@ -1,32 +1,75 @@
 @extends('layouts.app')
+@section('title', 'Add a title')
+@section('eyebrow', 'Catalog management')
 @section('content')
-    <h1>Add a Book</h1>
-    <form method="POST" action="{{ route('books.store') }}" enctype="multipart/form-data">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Catalog management</p>
+            <h1 class="page-title">Add a title</h1>
+            <p class="page-description">Give a new story a place on the shelves.</p>
+        </div>
+    </div>
+    <section class="form-panel">
+    <form method="POST" action="{{ route('books.store') }}" enctype="multipart/form-data" data-loading-state>
         @csrf
-        <label>Cover photo</label>
-        <input type="file" name="cover" accept="image/*">
+        <label>Cover photo
+            <input type="file" name="cover" accept="image/*" data-cover-input>
+        </label>
+        <img class="form-cover-preview" data-cover-preview alt="Selected cover preview" hidden>
         @error('cover')
-            <span>{{ $message }}</span>
+            <small class="form-error">{{ $message }}</small>
         @enderror
 
         <label>Title
             <input type="text" name="title" value="{{ old('title') }}" @error('title') aria-invalid="true" @enderror>
         </label>
         @error('title')
-            <small>{{ $message }}</small>
+            <small class="form-error">{{ $message }}</small>
         @enderror
         <label>Author
             <input type="text" name="author" value="{{ old('author') }}" @error('author') aria-invalid="true" @enderror>
         </label>
         @error('author')
-            <small>{{ $message }}</small>
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <label>ISBN
+            <input type="text" name="isbn" value="{{ old('isbn') }}" maxlength="32"
+                @error('isbn') aria-invalid="true" @enderror>
+        </label>
+        @error('isbn')
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <label>Description
+            <textarea name="description" rows="4" maxlength="4000"
+                @error('description') aria-invalid="true" @enderror>{{ old('description') }}</textarea>
+        </label>
+        @error('description')
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <label>Total copies
+            <input type="number" name="total_copies" value="{{ old('total_copies', 1) }}" min="1"
+                max="10000" @error('total_copies') aria-invalid="true" @enderror>
+        </label>
+        @error('total_copies')
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <label>Available copies
+            <input type="number" name="available_copies" value="{{ old('available_copies', 1) }}" min="0"
+                max="10000" @error('available_copies') aria-invalid="true" @enderror>
+        </label>
+        @error('available_copies')
+            <small class="form-error">{{ $message }}</small>
         @enderror
 
         <label>Year
             <input type="text" name="year" value="{{ old('year') }}" @error('year') aria-invalid="true" @enderror>
         </label>
         @error('year')
-            <small>{{ $message }}</small>
+            <small class="form-error">{{ $message }}</small>
         @enderror
         <label>Category
             <select name="category_id">
@@ -39,9 +82,29 @@
             </select>
         </label>
         @error('category_id')
-            <small>{{ $message }}</small>
+            <small class="form-error">{{ $message }}</small>
         @enderror
 
-        <button type="submit">Save</button>
+        <label>Shelf location
+            <input type="text" name="shelf_location" value="{{ old('shelf_location') }}" maxlength="32"
+                placeholder="e.g. IT-A01" @error('shelf_location') aria-invalid="true" @enderror>
+        </label>
+        @error('shelf_location')
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <label>Book condition
+            <select name="condition" @error('condition') aria-invalid="true" @enderror>
+                @foreach (['new' => 'New', 'good' => 'Good', 'damaged' => 'Damaged', 'lost' => 'Lost'] as $value => $label)
+                    <option value="{{ $value }}" @selected(old('condition', 'good') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
+        @error('condition')
+            <small class="form-error">{{ $message }}</small>
+        @enderror
+
+        <button class="button button-primary" type="submit">Add to collection</button>
     </form>
+    </section>
 @endsection
